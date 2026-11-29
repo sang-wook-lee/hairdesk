@@ -161,6 +161,26 @@ void main() {
       return CustomerRepository(ApiClient(httpClient: client));
     }
 
+    test('searchPage: 검색어·쪽·크기를 쿼리로 보내고(기본 0쪽 20명), 전체 인원수를 함께 받는다', () async {
+      final repo = repositoryReturning({
+        'content': [
+          {'id': 4, 'name': '김민지', 'phone': '01012345678', 'memo': null},
+        ],
+        'page': 1,
+        'size': 20,
+        'totalElements': 21,
+        'totalPages': 2,
+      });
+
+      final page = await repo.searchPage(' 김 ', page: 1);
+
+      expect(sent.url.path, '/api/customers');
+      expect(sent.url.queryParameters, {'keyword': '김', 'page': '1', 'size': '20'}); // 앞뒤 공백은 뗀다
+      expect(page.items.single.name, '김민지');
+      expect(page.totalElements, 21);
+      expect(page.hasMore, isFalse); // 1쪽이 마지막 쪽(총 2쪽)
+    });
+
     test('findById: GET /api/customers/{id}', () async {
       final repo = repositoryReturning(
         {'id': 4, 'name': '김민지', 'phone': '01012345678', 'memo': '염색 주의'},

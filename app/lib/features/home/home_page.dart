@@ -4,6 +4,7 @@ import '../../core/error_message.dart';
 import '../../core/error_view.dart';
 import '../../core/format.dart';
 import '../../core/kst.dart';
+import '../customer/customer_list_page.dart';
 import '../customer/customer_repository.dart';
 import '../menu/menu_repository.dart';
 import '../staff/staff_repository.dart';
@@ -130,6 +131,13 @@ class _HomePageState extends State<HomePage> {
     _toast(message);
   }
 
+  /// 고객 목록·검색 화면으로. 돌아와도 홈에서 바뀔 값은 없어서 새로고침하지 않는다.
+  void _openCustomers() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => CustomerListPage(repository: widget.customerRepository)),
+    );
+  }
+
   Future<void> _addReservation() async {
     final created = await Navigator.of(context).push<Reservation>(
       MaterialPageRoute(
@@ -254,12 +262,7 @@ class _HomePageState extends State<HomePage> {
               soon: true,
               onTap: () => _comingSoon('매출 등록'),
             ),
-            _ActionTile(
-              icon: Icons.people_outline,
-              label: '고객 관리',
-              soon: true,
-              onTap: () => _comingSoon('고객 관리'),
-            ),
+            _ActionTile(icon: Icons.people_outline, label: '고객 관리', onTap: _openCustomers),
             _ActionTile(icon: Icons.bar_chart, label: '매출·통계', onTap: widget.onOpenStats),
             _ActionTile(icon: Icons.content_cut, label: '시술 메뉴', onTap: widget.onOpenMenus),
             _ActionTile(

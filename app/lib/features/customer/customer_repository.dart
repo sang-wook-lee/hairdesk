@@ -26,6 +26,16 @@ class CustomerRepository {
         .toList();
   }
 
+  /// 고객 목록 화면용 검색: [keyword]로 찾은 고객을 이름순으로 [size]명씩, [page]쪽(0부터).
+  /// [search]와 같은 서버 API지만 전체 인원수와 "다음 쪽이 있는지"까지 함께 받는다. ("20명 더 보기"용)
+  Future<PageResult<Customer>> searchPage(String keyword, {int page = 0, int size = 20}) async {
+    final json = await _api.getJson(
+      '/api/customers',
+      query: {'keyword': keyword.trim(), 'page': '$page', 'size': '$size'},
+    );
+    return PageResult.fromJson(json as Map<String, dynamic>, Customer.fromJson);
+  }
+
   /// 고객 한 명 조회. 없는 번호면 서버가 404(ApiException)를 준다.
   Future<Customer> findById(int id) async {
     final json = await _api.getJson('/api/customers/$id');

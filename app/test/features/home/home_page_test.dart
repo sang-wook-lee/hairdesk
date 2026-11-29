@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hairdesk/core/api_client.dart';
+import 'package:hairdesk/features/customer/customer_list_page.dart';
 import 'package:hairdesk/features/home/home_page.dart';
 import 'package:hairdesk/features/menu/menu.dart';
 import 'package:hairdesk/features/reservation/reservation.dart';
@@ -189,12 +190,25 @@ void main() {
   testWidgets('아직 없는 기능의 버튼은 "준비 중" 표시가 있고, 누르면 안내만 한다', (tester) async {
     await _Harness().pump(tester);
 
-    expect(find.text('준비 중'), findsNWidgets(3)); // 매출 등록, 고객 관리, 휴무일 설정 (매출·통계는 이제 동작한다)
+    expect(find.text('준비 중'), findsNWidgets(2)); // 매출 등록, 휴무일 설정 (매출·통계, 고객 관리는 이제 동작한다)
 
-    await tester.tap(find.text('고객 관리'));
+    await tester.tap(find.text('매출 등록'));
     await tester.pump();
 
-    expect(find.text('고객 관리 기능은 준비 중이에요'), findsOneWidget);
+    expect(find.text('매출 등록 기능은 준비 중이에요'), findsOneWidget);
+  });
+
+  testWidgets('"고객 관리" 버튼에는 "준비 중" 표시가 없고, 누르면 고객 목록 화면이 열린다', (tester) async {
+    await _Harness().pump(tester);
+
+    final tile = find.ancestor(of: find.text('고객 관리'), matching: find.byType(InkWell));
+    expect(find.descendant(of: tile, matching: find.text('준비 중')), findsNothing);
+
+    await tester.tap(find.text('고객 관리'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CustomerListPage), findsOneWidget);
+    expect(find.text('전체 1명'), findsOneWidget); // 가짜 저장소의 고객 1명(김민지)
   });
 
   testWidgets('폰 폭(375)에서도 빠른 실행 칸의 아이콘, 이름, "준비 중"이 잘리지 않는다 (넘침 에러가 없다)', (tester) async {
@@ -206,7 +220,7 @@ void main() {
       final tile = find.ancestor(of: find.text(label), matching: find.byType(InkWell));
       expect(tester.getSize(tile).height, 92, reason: '$label 칸 높이');
     }
-    expect(find.text('준비 중'), findsNWidgets(3));
+    expect(find.text('준비 중'), findsNWidgets(2));
   });
 
   testWidgets('"시술 메뉴", "매출·통계", "전체 보기"는 탭 이동을 부탁한다', (tester) async {

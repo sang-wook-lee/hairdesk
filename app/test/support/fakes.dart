@@ -172,6 +172,38 @@ class FakeCustomerRepository implements CustomerRepository {
     return customer;
   }
 
+  /// 서버로 간 목록 요청 기록: (검색어, 쪽 번호, 크기)
+  final List<(String, int, int)> pageRequests = [];
+
+  /// 검색어별로 "응답을 일부러 늦추는" 문: 여기에 Completer를 넣어 두면 그 검색어의 응답은
+  /// complete()를 부를 때까지 기다린다. (늦게 도착한 이전 응답 시나리오용)
+  final Map<String, Completer<void>> gates = {};
+
+  /// null이 아니면 목록 요청이 이 오류로 실패한다.
+  ApiException? failOnSearchPage;
+
+  @override
+  Future<PageResult<Customer>> searchPage(String keyword, {int page = 0, int size = 20}) async {
+    final k = keyword.trim();
+    pageRequests.add((k, page, size));
+    final gate = gates[k];
+    if (gate != null) await gate.future;
+    if (failOnSearchPage != null) throw failOnSearchPage!;
+    // 서버처럼 이름순으로 정렬하고, 쪽 단위로 자른다.
+    final matched = customers.where((c) => k.isEmpty || c.name.contains(k) || c.phone.contains(k)).toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    final start = page * size;
+    final items = start >= matched.length
+        ? <Customer>[]
+        : matched.sublist(start, (start + size).clamp(0, matched.length));
+    return PageResult(
+      items: items,
+      page: page,
+      totalElements: matched.length,
+      totalPages: (matched.length / size).ceil(),
+    );
+  }
+
   // 고객 상세 화면을 만들 때 채운다. (지금은 이 가짜를 쓰는 화면이 없다)
   @override
   Future<Customer> findById(int id) async => throw UnimplementedError();
